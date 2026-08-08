@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}{{ service.name }} · API gateway{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <h1 class="page-title mb-1">{{ service.name }}</h1>
+  <p class="text-secondary">{{ service.base_url }} · {{ service.version }} · owned by {{ service.owner_team }}</p>
+  <div class="row g-4">
+    <div class="col-lg-7">
+      <div class="panel reveal">
+        <h5 class="panel-title">Routes</h5>
+        <table class="table table-dark table-borderless mb-0">
+          <thead><tr><th>Prefix</th><th>Methods</th><th>Auth</th><th>Rate limit</th><th>Timeout</th></tr></thead>
+          <tbody>
+          {% for route in service.routes.all %}
+            <tr><td>{{ route.path_prefix }}</td><td class="text-secondary">{{ route.methods }}</td>
+              <td>{{ route.requires_auth|yesno:"required,public" }}</td>
+              <td>{{ route.rate_limit_per_minute }}/min</td><td>{{ route.timeout_ms }} ms</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="col-lg-5">
+      <div class="panel reveal">
+        <h5 class="panel-title">Circuit breaker</h5>
+        <ul class="kv">
+          <li><span>State</span><b>{{ service.breaker.get_state_display|default:"closed" }}</b></li>
+          <li><span>Failures</span><b>{{ service.breaker.failure_count|default:0 }} / {{ service.breaker.failure_threshold|default:5 }}</b></li>
+          <li><span>Cooldown</span><b>{{ service.breaker.cooldown_seconds|default:30 }}s</b></li>
+          <li><span>Last check</span><b>{{ service.last_checked_at|date:"d M H:i"|default:"—" }}</b></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

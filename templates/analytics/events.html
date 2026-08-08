@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Event explorer · Analytics{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <h1 class="page-title mb-4">Event explorer</h1>
+  <form class="d-flex gap-2 mb-4" method="get">
+    <input class="form-control" name="name" value="{{ request.GET.name }}" placeholder="Filter by event name e.g. order_paid">
+    <button class="btn btn-accent">Filter</button>
+  </form>
+  <div class="panel reveal">
+    <table class="table table-dark table-borderless mb-0">
+      <thead><tr><th>Event</th><th>Actor</th><th>Tenant</th><th>Payload</th><th>When</th></tr></thead>
+      <tbody>
+      {% for event in events %}
+        <tr><td><span class="badge bg-primary-subtle text-primary">{{ event.name }}</span></td>
+          <td class="text-secondary">{{ event.actor.email|default:"anonymous" }}</td>
+          <td class="text-secondary">{{ event.tenant.name|default:"—" }}</td>
+          <td class="small text-secondary">{{ event.payload }}</td>
+          <td class="text-secondary">{{ event.created_at|date:"d M H:i:s" }}</td></tr>
+      {% empty %}<tr><td colspan="5" class="text-secondary">No events captured.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if is_paginated %}
+    <nav class="mt-4"><ul class="pagination">
+      {% if page_obj.has_previous %}<li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}">Prev</a></li>{% endif %}
+      <li class="page-item disabled"><span class="page-link">{{ page_obj.number }} / {{ paginator.num_pages }}</span></li>
+      {% if page_obj.has_next %}<li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}">Next</a></li>{% endif %}
+    </ul></nav>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}Analytics · Enterprise Platform{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <div class="d-flex justify-content-between align-items-end mb-4">
+    <div><h1 class="page-title mb-1">Analytics</h1>
+      <p class="text-secondary mb-0">{{ total_events|intcomma }} events captured in the pipeline</p></div>
+    <a class="btn btn-outline-light btn-sm" href="{% url 'analytics:events' %}">Event explorer</a>
+  </div>
+  <div class="row g-4">
+    <div class="col-lg-7">
+      <div class="panel reveal"><h5 class="panel-title">Revenue & orders</h5><canvas id="kpiChart" height="130"></canvas></div>
+      <div class="panel reveal mt-4"><h5 class="panel-title">Events per day</h5><canvas id="eventChart" height="130"></canvas></div>
+    </div>
+    <div class="col-lg-5">
+      <div class="panel reveal">
+        <h5 class="panel-title">Conversion funnel (30 days)</h5>
+        {% for step in funnel %}
+          <div class="mb-3">
+            <div class="d-flex justify-content-between small"><span>{{ step.step }}</span>
+              <b>{{ step.count|intcomma }} · {{ step.pct }}%</b></div>
+            <div class="funnel-bar mt-1" style="width: {{ step.pct }}%"></div>
+          </div>
+        {% endfor %}
+      </div>
+      <div class="panel reveal mt-4">
+        <h5 class="panel-title">Pipeline design</h5>
+        <ul class="check-list">
+          <li><i class="bi bi-1-circle"></i> Raw events written append-only</li>
+          <li><i class="bi bi-2-circle"></i> Nightly <code>rollup_kpis</code> materialises snapshots</li>
+          <li><i class="bi bi-3-circle"></i> Dashboards read pre-aggregated rows</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script id="kpi-data" type="application/json">{{ series_json|safe }}</script>
+<script id="event-data" type="application/json">{{ events_per_day|safe }}</script>
+<script>
+  window.renderKpiChart(JSON.parse(document.getElementById("kpi-data").textContent || "[]"));
+  window.renderEventChart(JSON.parse(document.getElementById("event-data").textContent || "[]"));
+</script>
+{% endblock %}

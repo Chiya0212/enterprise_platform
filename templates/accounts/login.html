@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Sign in · Enterprise Platform{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="panel auth-card reveal">
+    <h1 class="h4 mb-1">Welcome back</h1>
+    <p class="text-secondary small">Sign in to the platform console.</p>
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {{ form.non_field_errors }}
+      {% for field in form %}
+        <div class="mb-3">
+          <label class="form-label small text-secondary">{{ field.label }}</label>
+          {{ field }}
+          {% if field.errors %}<div class="text-danger small">{{ field.errors|first }}</div>{% endif %}
+        </div>
+      {% endfor %}
+      <button class="btn btn-accent w-100" type="submit">Sign in</button>
+    </form>
+    <p class="small text-secondary mt-3 mb-0">No account? <a class="text-accent" href="{% url 'accounts:signup' %}">Create one</a></p>
+    <p class="small text-secondary mb-0">Demo: admin@platform.io / Admin#12345</p>
+  </div>
+</div>
+{% endblock %}

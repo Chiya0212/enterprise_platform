@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}{{ tenant.name }} · Workspace{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <h1 class="page-title mb-1">{{ tenant.name }}</h1>
+  <p class="text-secondary">{{ tenant.slug }}.platform.io · {{ tenant.region }}</p>
+  <div class="row g-4">
+    <div class="col-lg-7">
+      <div class="panel reveal">
+        <h5 class="panel-title">Members ({{ tenant.seats_used }})</h5>
+        <table class="table table-dark table-borderless mb-3">
+          <thead><tr><th>User</th><th>Role</th><th>Joined</th></tr></thead>
+          <tbody>
+          {% for membership in tenant.memberships.all %}
+            <tr><td>{{ membership.user.email }}</td><td>{{ membership.get_role_display }}</td>
+              <td class="text-secondary">{{ membership.created_at|date:"d M Y" }}</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+        <form method="post" class="d-flex gap-2">
+          {% csrf_token %}
+          <input class="form-control" name="email" placeholder="user@company.com" required>
+          <select class="form-select" name="role" style="max-width:9rem">
+            <option value="member">Member</option><option value="admin">Admin</option>
+            <option value="viewer">Viewer</option>
+          </select>
+          <button class="btn btn-accent">Invite</button>
+        </form>
+      </div>
+    </div>
+    <div class="col-lg-5">
+      <div class="panel reveal">
+        <h5 class="panel-title">Subscription</h5>
+        <ul class="kv">
+          <li><span>Plan</span><b>{{ tenant.current_subscription.plan.name|default:"none" }}</b></li>
+          <li><span>Status</span><b>{{ tenant.current_subscription.get_status_display|default:"—" }}</b></li>
+          <li><span>Seat limit</span><b>{{ tenant.current_subscription.plan.seat_limit|default:"—" }}</b></li>
+          <li><span>API quota/day</span><b>{{ tenant.current_subscription.plan.api_quota_per_day|intcomma }}</b></li>
+          <li><span>Renews</span><b>{{ tenant.current_subscription.renews_at|date:"d M Y"|default:"—" }}</b></li>
+        </ul>
+      </div>
+      <div class="panel reveal mt-4">
+        <h5 class="panel-title">Recent usage</h5>
+        <ul class="kv">
+          {% for record in tenant.usage.all|slice:":6" %}
+            <li><span>{{ record.day }}</span><b>{{ record.api_calls|intcomma }} calls · {{ record.storage_mb }} MB</b></li>
+          {% empty %}<li><span>No metered usage yet</span><b>—</b></li>{% endfor %}
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

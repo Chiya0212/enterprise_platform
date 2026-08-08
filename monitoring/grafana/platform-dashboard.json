@@ -1,0 +1,14 @@
+{
+  "title": "Enterprise Platform Overview",
+  "uid": "platform-overview",
+  "schemaVersion": 39,
+  "panels": [
+    {"type": "stat", "title": "Requests/min",
+     "targets": [{"expr": "sum(rate(http_requests_total[1m])) * 60"}]},
+    {"type": "timeseries", "title": "p95 latency (ms)",
+     "targets": [{"expr": "http_request_duration_ms{quantile=\"0.95\"}"}]},
+    {"type": "timeseries", "title": "Error rate",
+     "targets": [{"expr": "rate(http_requests_total{status=~\"5..\"}[5m])"}]},
+    {"type": "stat", "title": "Uptime (s)", "targets": [{"expr": "app_uptime_seconds"}]}
+  ]
+}

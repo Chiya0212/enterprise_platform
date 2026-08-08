@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}{{ product.name }} · Store{% endblock %}
+{% block description %}{{ product.description|truncatewords:24 }}{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <div class="row g-4">
+    <div class="col-lg-6">
+      <div class="panel reveal">
+        <div class="product-thumb" style="height:280px"><i class="bi bi-box-seam" style="font-size:3rem"></i></div>
+      </div>
+    </div>
+    <div class="col-lg-6">
+      <div class="panel reveal h-100">
+        <span class="small text-secondary">{{ product.category.name }} · {{ product.sku }}</span>
+        <h1 class="h3 mt-1">{{ product.name }}</h1>
+        <p class="text-secondary">{{ product.description }}</p>
+        <p class="price mb-1">{{ product.price|floatformat:2|intcomma }}</p>
+        <p class="small text-secondary">Rating {{ product.rating }} / 5 · {{ product.stock }} units available</p>
+        <form method="post" action="{% url 'ecommerce:cart-add' product.slug %}" class="d-flex gap-2 mt-3">
+          {% csrf_token %}
+          <input class="form-control" type="number" name="quantity" value="1" min="1" max="{{ product.stock }}" style="max-width:7rem">
+          <button class="btn btn-accent flex-grow-1" {% if not product.in_stock %}disabled{% endif %}>Add to cart</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

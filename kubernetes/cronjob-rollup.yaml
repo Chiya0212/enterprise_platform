@@ -1,0 +1,19 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: kpi-rollup
+  namespace: platform
+spec:
+  schedule: "15 0 * * *"
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: OnFailure
+          containers:
+            - name: rollup
+              image: ghcr.io/your-org/enterprise-platform:1.0.0
+              command: ["python", "manage.py", "rollup_kpis", "--days", "2"]
+              envFrom:
+                - configMapRef: {name: platform-config}
+                - secretRef: {name: platform-secrets}

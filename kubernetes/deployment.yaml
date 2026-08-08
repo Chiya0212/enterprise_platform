@@ -1,0 +1,44 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: platform-web
+  namespace: platform
+  labels: {app: platform-web}
+spec:
+  replicas: 3
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: {maxSurge: 1, maxUnavailable: 0}
+  selector:
+    matchLabels: {app: platform-web}
+  template:
+    metadata:
+      labels: {app: platform-web}
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/path: "/metrics/"
+        prometheus.io/port: "8000"
+    spec:
+      securityContext: {runAsNonRoot: true, runAsUser: 10001}
+      containers:
+        - name: web
+          image: ghcr.io/your-org/enterprise-platform:1.0.0
+          ports: [{containerPort: 8000}]
+          envFrom:
+            - configMapRef: {name: platform-config}
+            - secretRef: {name: platform-secrets}
+          resources:
+            requests: {cpu: "150m", memory: "256Mi"}
+            limits: {cpu: "800m", memory: "768Mi"}
+          readinessProbe:
+            httpGet: {path: /health/, port: 8000}
+            initialDelaySeconds: 8
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: {path: /health/, port: 8000}
+            initialDelaySeconds: 20
+            periodSeconds: 20
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: false
+            capabilities: {drop: ["ALL"]}

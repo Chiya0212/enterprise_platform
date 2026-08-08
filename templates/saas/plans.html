@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}Pricing plans · SaaS module{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <h1 class="page-title text-center mb-2">Plans built for scale</h1>
+  <p class="section-sub text-center mx-auto">Seat limits and API quotas are enforced server-side by the tenancy service.</p>
+  <div class="row g-4">
+    {% for plan in plans %}
+      <div class="col-md-6 col-lg-3">
+        <div class="panel product-card reveal h-100 d-flex flex-column">
+          <span class="small text-secondary text-uppercase">{{ plan.get_tier_display }}</span>
+          <h4 class="mt-1">{{ plan.name }}</h4>
+          <div class="price mb-2">{{ plan.monthly_price|floatformat:0|intcomma }}<span class="small text-secondary">/mo</span></div>
+          <ul class="check-list flex-grow-1">
+            <li><i class="bi bi-check2"></i> {{ plan.seat_limit }} seats</li>
+            <li><i class="bi bi-check2"></i> {{ plan.api_quota_per_day|intcomma }} API calls/day</li>
+            {% for feature in plan.features %}<li><i class="bi bi-check2"></i> {{ feature }}</li>{% endfor %}
+          </ul>
+          <a class="btn btn-accent btn-sm" href="{% url 'saas:tenants' %}">Provision workspace</a>
+        </div>
+      </div>
+    {% empty %}
+      <div class="col-12"><div class="panel">No plans yet.</div></div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

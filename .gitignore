@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+.venv/
+db.sqlite3
+.env
+logs/
+staticfiles/
+media/
+.pytest_cache/
+.coverage
+performance/coverage_html/
+.DS_Store

@@ -1,0 +1,28 @@
+name: CD
+
+on:
+  push: {tags: ["v*"]}
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure kubectl
+        run: |
+          mkdir -p ~/.kube
+          echo "${{ secrets.KUBE_CONFIG }}" | base64 -d > ~/.kube/config
+      - name: Run migrations
+        run: kubectl -n platform delete job platform-migrate --ignore-not-found && kubectl apply -f kubernetes/migration-job.yaml
+      - name: Rolling deploy
+        run: |
+          kubectl apply -k kubernetes/
+          kubectl -n platform set image deployment/platform-web web=ghcr.io/${{ github.repository }}:${{ github.ref_name }}
+          kubectl -n platform rollout status deployment/platform-web --timeout=180s
+      - name: Smoke test
+        run: curl -fsS https://platform.example.com/health/
+      - name: Rollback on failure
+        if: failure()
+        run: kubectl -n platform rollout undo deployment/platform-web

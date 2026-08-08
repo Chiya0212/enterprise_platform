@@ -1,0 +1,21 @@
+groups:
+  - name: platform-slo
+    rules:
+      - alert: HighErrorRate
+        expr: rate(http_requests_total{status=~"5.."}[5m]) / rate(http_requests_total[5m]) > 0.02
+        for: 5m
+        labels: {severity: critical}
+        annotations:
+          summary: "Error rate above 2% for 5 minutes"
+      - alert: LatencyBudgetBurn
+        expr: http_request_duration_ms{quantile="0.95"} > 400
+        for: 10m
+        labels: {severity: warning}
+        annotations:
+          summary: "p95 latency above 400ms"
+      - alert: ServiceDown
+        expr: up{job="enterprise-platform"} == 0
+        for: 2m
+        labels: {severity: critical}
+        annotations:
+          summary: "Platform target is not scrapeable"

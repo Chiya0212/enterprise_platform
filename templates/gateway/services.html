@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Service registry · API gateway{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <div class="d-flex justify-content-between align-items-end mb-4">
+    <div><h1 class="page-title mb-1">Service registry</h1>
+      <p class="text-secondary mb-0">Average upstream latency {{ latency }} ms</p></div>
+    <a class="btn btn-outline-light btn-sm" href="{% url 'gateway:routes' %}">All routes</a>
+  </div>
+  <div class="row g-4">
+    {% for service in services %}
+      <div class="col-md-6 col-lg-4">
+        <a class="module-card reveal h-100" href="{% url 'gateway:service-detail' service.pk %}">
+          <div class="d-flex justify-content-between">
+            <h5 class="mb-1">{{ service.name }}</h5>
+            <span class="badge {% if service.status == 'healthy' %}bg-success-subtle text-success{% elif service.status == 'degraded' %}bg-warning-subtle text-warning{% else %}bg-danger-subtle text-danger{% endif %}">{{ service.get_status_display }}</span>
+          </div>
+          <p class="small mb-1">{{ service.base_url }}</p>
+          <p class="small mb-2">{{ service.route_count }} routes · team {{ service.owner_team }} · {{ service.version }}</p>
+          <span class="module-link">Inspect <i class="bi bi-arrow-right"></i></span>
+        </a>
+      </div>
+    {% empty %}
+      <div class="col-12"><div class="panel">No services registered.</div></div>
+    {% endfor %}
+  </div>
+
+  <div class="panel reveal mt-4">
+    <h5 class="panel-title">Recent upstream calls</h5>
+    <table class="table table-dark table-borderless mb-0">
+      <thead><tr><th>Route</th><th>Method</th><th>Status</th><th class="text-end">Latency</th><th>When</th></tr></thead>
+      <tbody>
+      {% for call in recent_calls %}
+        <tr><td>{{ call.route.path_prefix }}</td><td>{{ call.method }}</td>
+          <td><span class="badge {% if call.status_code < 400 %}bg-success-subtle text-success{% else %}bg-danger-subtle text-danger{% endif %}">{{ call.status_code }}</span></td>
+          <td class="text-end">{{ call.latency_ms }} ms</td>
+          <td class="text-secondary">{{ call.created_at|date:"d M H:i" }}</td></tr>
+      {% empty %}<tr><td colspan="5" class="text-secondary">No traffic recorded.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

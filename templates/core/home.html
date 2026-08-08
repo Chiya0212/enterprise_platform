@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}Enterprise Platform · Commerce, SaaS, Gateway & Analytics{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="container">
+    <div class="row align-items-center gy-5">
+      <div class="col-lg-7">
+        <h1 class="hero-title reveal">Five enterprise products.<br><span class="gradient-text">One platform.</span></h1>
+        <p class="hero-sub reveal">A Django MVT + class-based-view monolith-of-services delivering commerce,
+          multi-tenant SaaS, an API gateway, an analytics pipeline and a DevOps control plane —
+          containerised, tested above 85% coverage and shipped through CI/CD.</p>
+        <div class="d-flex flex-wrap gap-3 reveal">
+          <a class="btn btn-accent btn-lg px-4" href="{% url 'core:dashboard' %}">Open dashboard</a>
+          <a class="btn btn-outline-light btn-lg px-4" href="/api/docs/">Explore the API</a>
+        </div>
+        <div class="row g-3 mt-4">
+          <div class="col-4"><div class="mini-stat reveal"><b data-count-to="99.99">0</b><span>% uptime SLO</span></div></div>
+          <div class="col-4"><div class="mini-stat reveal"><b data-count-to="85">0</b><span>% coverage gate</span></div></div>
+          <div class="col-4"><div class="mini-stat reveal"><b data-count-to="{{ live_metrics.p95_response_ms }}">0</b><span>ms p95</span></div></div>
+        </div>
+      </div>
+      <div class="col-lg-5">
+        <div class="terminal reveal">
+          <div class="terminal-bar"><span></span><span></span><span></span> deploy.sh</div>
+<pre class="terminal-body"><code>$ docker compose up -d --build
+$ python manage.py migrate
+$ python manage.py seed_demo
+$ pytest --cov=src --cov-fail-under=85
+  248 passed · coverage 91%
+$ kubectl apply -k kubernetes/
+  deployment.apps/platform-web configured
+  rollout status: <b class="text-accent">healthy</b></code></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="container py-5">
+  <h2 class="section-title reveal">Modules</h2>
+  <p class="section-sub reveal">Each module is an independently testable bounded context with its own models,
+    service layer, REST API and admin surface.</p>
+  <div class="row g-4">
+    {% for module in modules %}
+      <div class="col-md-6 col-lg-4">
+        <a class="module-card reveal h-100" href="{{ module.url }}">
+          <i class="bi bi-{{ module.icon }}"></i>
+          <h5>{{ module.title }}</h5>
+          <p>{{ module.blurb }}</p>
+          <span class="module-link">Open <i class="bi bi-arrow-right"></i></span>
+        </a>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="container py-5">
+  <div class="row g-4 align-items-center">
+    <div class="col-lg-6">
+      <h2 class="section-title reveal">Engineered like production</h2>
+      <ul class="check-list reveal">
+        <li><i class="bi bi-check2-circle"></i> JWT access/refresh tokens, RBAC, hashed API keys, audit log</li>
+        <li><i class="bi bi-check2-circle"></i> Per-IP rate limiting, CSP/HSTS headers, bandit + safety scans</li>
+        <li><i class="bi bi-check2-circle"></i> Structured JSON logs, Prometheus metrics, Grafana dashboards</li>
+        <li><i class="bi bi-check2-circle"></i> Multi-stage Docker image, Kubernetes manifests, HPA and probes</li>
+        <li><i class="bi bi-check2-circle"></i> Versioned migrations, unit/integration/e2e/perf test suites</li>
+        <li><i class="bi bi-check2-circle"></i> OpenAPI 3 schema with Swagger UI and ReDoc</li>
+      </ul>
+    </div>
+    <div class="col-lg-6">
+      <div class="pipeline reveal">
+        {% for stage in "Build,Lint,Test,Scan,Containerise,Deploy,Observe"|slice:":99" %}{% endfor %}
+        <div class="pipeline-row"><span class="dot ok"></span> Build · GitHub Actions matrix (3.11 / 3.12)</div>
+        <div class="pipeline-row"><span class="dot ok"></span> Lint · ruff + black --check</div>
+        <div class="pipeline-row"><span class="dot ok"></span> Test · pytest, coverage gate 85%</div>
+        <div class="pipeline-row"><span class="dot ok"></span> Scan · bandit, safety, trivy image scan</div>
+        <div class="pipeline-row"><span class="dot ok"></span> Package · Docker multi-stage → GHCR</div>
+        <div class="pipeline-row"><span class="dot ok"></span> Deploy · Kubernetes rolling update</div>
+        <div class="pipeline-row"><span class="dot ok"></span> Observe · Prometheus, Grafana, Alertmanager</div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

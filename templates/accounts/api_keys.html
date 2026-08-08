@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}API keys · Enterprise Platform{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <h1 class="page-title mb-4">API keys</h1>
+  <div class="row g-4">
+    <div class="col-lg-5">
+      <div class="panel reveal">
+        <h5 class="panel-title">Issue a key</h5>
+        <form method="post" class="d-flex gap-2">
+          {% csrf_token %}
+          <input class="form-control" name="label" placeholder="e.g. ci-pipeline" required>
+          <button class="btn btn-accent" type="submit">Create</button>
+        </form>
+        <p class="small text-secondary mt-3 mb-0">Keys are hashed at rest; only the prefix is stored in plaintext.</p>
+      </div>
+    </div>
+    <div class="col-lg-7">
+      <div class="panel reveal">
+        <table class="table table-dark table-borderless mb-0">
+          <thead><tr><th>Label</th><th>Prefix</th><th>Created</th><th>Status</th></tr></thead>
+          <tbody>
+          {% for key in api_keys %}
+            <tr><td>{{ key.label }}</td><td class="text-secondary">{{ key.prefix }}…</td>
+              <td>{{ key.created_at|date:"d M Y" }}</td>
+              <td>{% if key.is_active %}<span class="badge bg-success-subtle text-success">active</span>{% else %}<span class="badge bg-secondary">revoked</span>{% endif %}</td></tr>
+          {% empty %}
+            <tr><td colspan="4" class="text-secondary">No keys yet.</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

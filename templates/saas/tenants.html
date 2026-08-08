@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Workspaces · SaaS module{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <h1 class="page-title mb-4">Workspaces</h1>
+  <div class="row g-4">
+    <div class="col-lg-4">
+      <div class="panel reveal">
+        <h5 class="panel-title">Provision workspace</h5>
+        <form method="post">
+          {% csrf_token %}
+          {% for field in form %}
+            <div class="mb-3"><label class="form-label small text-secondary">{{ field.label }}</label>{{ field }}</div>
+          {% endfor %}
+          <button class="btn btn-accent w-100">Create tenant</button>
+        </form>
+        <p class="small text-secondary mt-2 mb-0">Provisioning creates the tenant, owner membership and an active subscription atomically.</p>
+      </div>
+    </div>
+    <div class="col-lg-8">
+      <div class="row g-3">
+        {% for tenant in tenants %}
+          <div class="col-md-6">
+            <a class="module-card reveal h-100" href="{% url 'saas:tenant-detail' tenant.slug %}">
+              <h5>{{ tenant.name }}</h5>
+              <p class="mb-1">{{ tenant.region }} · {{ tenant.seats_used }} seats used</p>
+              <p class="small mb-2">Plan: {{ tenant.current_subscription.plan.name|default:"none" }}
+                · {{ tenant.current_subscription.get_status_display|default:"—" }}</p>
+              <span class="module-link">Manage <i class="bi bi-arrow-right"></i></span>
+            </a>
+          </div>
+        {% empty %}
+          <div class="col-12"><div class="panel">No workspaces yet.</div></div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

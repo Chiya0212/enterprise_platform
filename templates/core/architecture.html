@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Architecture · Enterprise Platform{% endblock %}
+{% block content %}
+<section class="container py-5">
+  <h1 class="page-title">Architecture</h1>
+  <p class="text-secondary">Modular service-oriented Django platform: each bounded context owns its models,
+    service layer and API, and can be extracted into a standalone microservice behind the gateway.</p>
+  <div class="panel reveal">
+<pre class="diagram">
+                       ┌──────────────────────────┐
+        Internet ─────▶│  Ingress / WAF / TLS 1.3 │
+                       └────────────┬─────────────┘
+                                    ▼
+                        ┌───────────────────────┐
+                        │  API Gateway module   │  routing · rate limit · circuit breaker
+                        └───┬───────┬───────┬───┘
+             ┌──────────────┘       │       └───────────────┐
+             ▼                      ▼                       ▼
+   ┌──────────────────┐   ┌──────────────────┐   ┌────────────────────┐
+   │ Identity service │   │ Commerce service │   │  Tenancy service   │
+   │ JWT · RBAC · keys│   │ catalog · orders │   │ tenants · billing  │
+   └────────┬─────────┘   └────────┬─────────┘   └─────────┬──────────┘
+            └──────────────┬───────┴───────────────┬───────┘
+                           ▼                       ▼
+                 ┌──────────────────┐    ┌────────────────────┐
+                 │ Analytics service│    │ PostgreSQL primary │
+                 │ events · KPIs    │    │  + read replica    │
+                 └────────┬─────────┘    └────────────────────┘
+                          ▼
+      Prometheus ◀── /metrics    JSON logs ──▶ Loki/ELK ──▶ Grafana ──▶ Alertmanager
+</pre>
+  </div>
+  <div class="row g-4 mt-4">
+    <div class="col-md-6"><div class="panel h-100 reveal"><h5 class="panel-title">Patterns applied</h5>
+      <ul class="check-list"><li>Service layer isolating business rules from views</li>
+      <li>Repository-style custom QuerySets (<code>alive()</code>, <code>paid()</code>)</li>
+      <li>Soft delete + append-only audit log</li>
+      <li>Circuit breaker with half-open probing</li>
+      <li>CQRS-lite: raw events → materialised KPI snapshots</li>
+      <li>Dependency injection for network transports (testability)</li></ul></div></div>
+    <div class="col-md-6"><div class="panel h-100 reveal"><h5 class="panel-title">Scaling path</h5>
+      <ul class="check-list"><li>Stateless web pods behind HPA (CPU 70%)</li>
+      <li>PgBouncer + read replicas for query fan-out</li>
+      <li>Redis cache + Celery workers for async jobs</li>
+      <li>Partition <code>analytics_event</code> by month</li>
+      <li>Blue-green deploys with automatic rollback on SLO burn</li>
+      <li>Extract modules into separate deployments as load grows</li></ul></div></div>
+  </div>
+</section>
+{% endblock %}

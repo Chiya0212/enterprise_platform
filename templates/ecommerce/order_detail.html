@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}{{ order.reference }} · Orders{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <h1 class="page-title mb-1">{{ order.reference }}</h1>
+  <p class="text-secondary">{{ order.get_status_display }} · placed {{ order.created_at|date:"d M Y H:i" }}</p>
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <div class="panel reveal">
+        <table class="table table-dark table-borderless mb-0">
+          <thead><tr><th>Product</th><th>Qty</th><th>Unit</th><th class="text-end">Total</th></tr></thead>
+          <tbody>
+          {% for item in order.items.all %}
+            <tr><td>{{ item.product.name }}</td><td>{{ item.quantity }}</td>
+              <td>{{ item.unit_price|floatformat:2|intcomma }}</td>
+              <td class="text-end">{{ item.line_total|floatformat:2|intcomma }}</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="col-lg-4">
+      <div class="panel reveal">
+        <h5 class="panel-title">Payment</h5>
+        <ul class="kv">
+          <li><span>Total</span><b>{{ order.total_amount|floatformat:2|intcomma }}</b></li>
+          <li><span>Provider</span><b>{{ order.payment.get_provider_display|default:"—" }}</b></li>
+          <li><span>Reference</span><b>{{ order.payment.provider_reference|default:"—" }}</b></li>
+          <li><span>Shipping</span><b>{{ order.shipping_address|default:"—" }}</b></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

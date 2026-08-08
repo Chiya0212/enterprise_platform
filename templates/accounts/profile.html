@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Profile · Enterprise Platform{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <h1 class="page-title mb-4">Profile</h1>
+  <div class="row g-4">
+    <div class="col-lg-7">
+      <div class="panel reveal">
+        <form method="post">
+          {% csrf_token %}
+          {% for field in form %}
+            <div class="mb-3">
+              <label class="form-label small text-secondary">{{ field.label }}</label>
+              {{ field }}
+            </div>
+          {% endfor %}
+          <button class="btn btn-accent" type="submit">Save changes</button>
+        </form>
+      </div>
+    </div>
+    <div class="col-lg-5">
+      <div class="panel reveal">
+        <h5 class="panel-title">Account</h5>
+        <ul class="kv">
+          <li><span>Email</span><b>{{ user.email }}</b></li>
+          <li><span>Platform role</span><b>{{ user.get_role_display }}</b></li>
+          <li><span>MFA</span><b>{{ user.mfa_enabled|yesno:"enabled,disabled" }}</b></li>
+          <li><span>Joined</span><b>{{ user.date_joined|date:"d M Y" }}</b></li>
+        </ul>
+        <a class="btn btn-outline-light btn-sm mt-2" href="{% url 'accounts:password-change' %}">Rotate password</a>
+        <a class="btn btn-outline-light btn-sm mt-2" href="{% url 'accounts:api-keys' %}">API keys</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

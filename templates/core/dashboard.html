@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}Production dashboard · Enterprise Platform{% endblock %}
+
+{% block content %}
+<section class="container py-5">
+  <div class="d-flex flex-wrap justify-content-between align-items-end mb-4">
+    <div>
+      <h1 class="page-title mb-1">Production dashboard</h1>
+      <p class="text-secondary mb-0">Generated {{ generated_at|date:"d M Y H:i" }} UTC · {{ ENVIRONMENT }} · v{{ APP_VERSION }}</p>
+    </div>
+    <div class="d-flex gap-2">
+      <a class="btn btn-outline-light btn-sm" href="{% url 'core:metrics' %}">Prometheus metrics</a>
+      <a class="btn btn-accent btn-sm" href="{% url 'analytics:dashboard' %}">Analytics</a>
+    </div>
+  </div>
+
+  <div class="row g-3 mb-4">
+    {% include "partials/stat_card.html" with label="Revenue (paid)" value=summary.business.revenue|floatformat:0|intcomma raw=summary.business.revenue hint="All-time paid orders" %}
+    {% include "partials/stat_card.html" with label="Orders" value=summary.business.orders|intcomma raw=summary.business.orders hint="Average order value tracked" %}
+    {% include "partials/stat_card.html" with label="Active tenants" value=summary.business.tenants raw=summary.business.tenants hint="Multi-tenant workspaces" %}
+    {% include "partials/stat_card.html" with label="Events captured" value=summary.business.events|intcomma raw=summary.business.events hint="Analytics pipeline" %}
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <div class="panel reveal">
+        <h5 class="panel-title">Revenue & orders (14 days)</h5>
+        <canvas id="kpiChart" height="120"></canvas>
+      </div>
+      <div class="panel reveal mt-4">
+        <h5 class="panel-title">CI/CD pipeline</h5>
+        <div class="table-responsive">
+          <table class="table table-dark table-borderless align-middle mb-0">
+            <thead><tr><th>Stage</th><th>Tooling</th><th class="text-end">Status</th></tr></thead>
+            <tbody>
+            {% for stage in summary.pipeline %}
+              <tr>
+                <td class="fw-semibold">{{ stage.stage }}</td>
+                <td class="text-secondary">{{ stage.tool }}</td>
+                <td class="text-end"><span class="badge bg-success-subtle text-success">{{ stage.status }}</span></td>
+              </tr>
+            {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-4">
+      <div class="panel reveal">
+        <h5 class="panel-title">Deployment</h5>
+        <ul class="kv">
+          <li><span>Environment</span><b>{{ ENVIRONMENT }}</b></li>
+          <li><span>Region</span><b>{{ summary.deployment.region }}</b></li>
+          <li><span>Cluster</span><b>{{ summary.deployment.cluster }}</b></li>
+          <li><span>Strategy</span><b>{{ summary.deployment.strategy }}</b></li>
+          <li><span>Uptime SLO</span><b>{{ summary.deployment.uptime_pct }}%</b></li>
+        </ul>
+      </div>
+      <div class="panel reveal mt-4">
+        <h5 class="panel-title">Performance</h5>
+        <ul class="kv">
+          <li><span>Requests</span><b>{{ summary.performance.requests_total|intcomma }}</b></li>
+          <li><span>Avg response</span><b>{{ summary.performance.avg_response_ms }} ms</b></li>
+          <li><span>p95 / p99</span><b>{{ summary.performance.p95_response_ms }} / {{ summary.performance.p99_response_ms }} ms</b></li>
+          <li><span>Error rate</span><b>{{ summary.performance.error_rate }}%</b></li>
+          <li><span>Cache hit</span><b>{{ summary.performance.cache_hit_rate }}%</b></li>
+          <li><span>DB latency</span><b>{{ summary.performance.db_latency_ms }} ms</b></li>
+        </ul>
+      </div>
+      <div class="panel reveal mt-4">
+        <h5 class="panel-title">Security posture</h5>
+        <ul class="kv">
+          <li><span>Auth</span><b>{{ summary.security.auth }}</b></li>
+          <li><span>Authorization</span><b>{{ summary.security.authorization }}</b></li>
+          <li><span>Rate limit</span><b>{{ summary.security.rate_limit }}</b></li>
+          <li><span>Headers</span><b>{{ summary.security.headers }}</b></li>
+          <li><span>Audit events</span><b>{{ summary.security.audit_events|intcomma }}</b></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4 mt-1">
+    <div class="col-lg-6">
+      <div class="panel reveal">
+        <h5 class="panel-title">Top products</h5>
+        <table class="table table-dark table-borderless mb-0">
+          <thead><tr><th>Product</th><th>SKU</th><th class="text-end">Units</th></tr></thead>
+          <tbody>
+          {% for product in top_products %}
+            <tr><td>{{ product.name }}</td><td class="text-secondary">{{ product.sku }}</td>
+              <td class="text-end">{{ product.sold }}</td></tr>
+          {% empty %}
+            <tr><td colspan="3" class="text-secondary">No demo data available.</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="col-lg-6">
+      <div class="panel reveal">
+        <h5 class="panel-title">Gateway & tenancy</h5>
+        <ul class="kv">
+          <li><span>Enabled routes</span><b>{{ summary.business.routes }}</b></li>
+          <li><span>Upstream avg latency</span><b>{{ summary.business.upstream_p95_ms }} ms</b></li>
+          <li><span>Conversion rate</span><b>{{ summary.business.conversion_rate }}%</b></li>
+          <li><span>Monthly recurring revenue</span><b>{{ summary.business.mrr|floatformat:2|intcomma }}</b></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script id="kpi-data" type="application/json">{{ kpi_series_json|safe }}</script>
+<script>
+  window.renderKpiChart(JSON.parse(document.getElementById("kpi-data").textContent || "[]"));
+</script>
+{% endblock %}
